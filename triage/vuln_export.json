@@ -1,0 +1,134 @@
+[
+  {
+    "cve_id": "CVE-2024-47874",
+    "package": "starlette",
+    "installed_version": "0.35.1",
+    "asset_name": "payflow-insecure-api",
+    "asset_context": "INTERNET_FACING_CRITICAL",
+    "severity": "HIGH",
+    "cvss_score": 8.7,
+    "exploitability": "CISA_KEV_EXPLOITED",
+    "notes": "Transitive dependency via fastapi==0.109.0 — Multipart DoS actively exploited."
+  },
+  {
+    "cve_id": "CVE-2024-24762",
+    "package": "python-multipart",
+    "installed_version": "0.0.6",
+    "asset_name": "payflow-auth-gateway",
+    "asset_context": "INTERNET_FACING_CRITICAL",
+    "severity": "CRITICAL",
+    "cvss_score": 9.1,
+    "exploitability": "CISA_KEV_EXPLOITED",
+    "notes": "Direct dependency — ReDoS on Content-Type header parsing on public auth endpoint."
+  },
+  {
+    "cve_id": "CVE-2024-3094",
+    "package": "xz-utils",
+    "installed_version": "5.6.0",
+    "asset_name": "payflow-insecure-api",
+    "asset_context": "INTERNET_FACING_CRITICAL",
+    "severity": "CRITICAL",
+    "cvss_score": 10.0,
+    "exploitability": "UNREACHABLE",
+    "notes": "SSH backdoor library present in base OS image, but sshd is never installed or executed in container."
+  },
+  {
+    "cve_id": "CVE-2023-35116",
+    "package": "jackson-databind",
+    "installed_version": "2.14.0",
+    "asset_name": "payflow-backoffice-intranet",
+    "asset_context": "INTERNAL_SENSITIVE",
+    "severity": "CRITICAL",
+    "cvss_score": 9.8,
+    "exploitability": "UNREACHABLE",
+    "notes": "Vulnerable deserialization gadget not reachable in application call graph."
+  },
+  {
+    "cve_id": "CVE-2024-34064",
+    "package": "jinja2",
+    "installed_version": "3.1.2",
+    "asset_name": "payflow-insecure-api",
+    "asset_context": "INTERNET_FACING_CRITICAL",
+    "severity": "HIGH",
+    "cvss_score": 7.5,
+    "exploitability": "PUBLIC_POC",
+    "notes": "XSS via xmlattr filter when rendering merchant templates."
+  },
+  {
+    "cve_id": "CVE-2024-37891",
+    "package": "urllib3",
+    "installed_version": "1.26.16",
+    "asset_name": "payflow-backoffice-intranet",
+    "asset_context": "INTERNAL_SENSITIVE",
+    "severity": "CRITICAL",
+    "cvss_score": 9.0,
+    "exploitability": "PUBLIC_POC",
+    "notes": "Proxy-Authorization header leak across redirects."
+  },
+  {
+    "cve_id": "CVE-2024-35195",
+    "package": "requests",
+    "installed_version": "2.31.0",
+    "asset_name": "payflow-insecure-api",
+    "asset_context": "INTERNET_FACING_CRITICAL",
+    "severity": "HIGH",
+    "cvss_score": 7.4,
+    "exploitability": "NO_KNOWN_EXPLOIT",
+    "notes": "TLS certificate verification bypass when reusing session with verify=False."
+  },
+  {
+    "cve_id": "CVE-2023-45803",
+    "package": "urllib3",
+    "installed_version": "1.26.16",
+    "asset_name": "payflow-backoffice-intranet",
+    "asset_context": "INTERNAL_SENSITIVE",
+    "severity": "HIGH",
+    "cvss_score": 7.1,
+    "exploitability": "PUBLIC_POC",
+    "notes": "Request body not stripped on HTTP 303 redirect."
+  },
+  {
+    "cve_id": "CVE-2024-22195",
+    "package": "jinja2",
+    "installed_version": "3.1.2",
+    "asset_name": "payflow-billing-batch",
+    "asset_context": "INTERNAL_BATCH",
+    "severity": "HIGH",
+    "cvss_score": 7.2,
+    "exploitability": "PUBLIC_POC",
+    "notes": "Used only in offline nightly PDF invoice export batch."
+  },
+  {
+    "cve_id": "CVE-2023-43804",
+    "package": "urllib3",
+    "installed_version": "1.26.16",
+    "asset_name": "payflow-billing-batch",
+    "asset_context": "INTERNAL_BATCH",
+    "severity": "HIGH",
+    "cvss_score": 7.5,
+    "exploitability": "NO_KNOWN_EXPLOIT",
+    "notes": "Cookie header not stripped on cross-origin redirect in internal batch script."
+  },
+  {
+    "cve_id": "CVE-2024-53981",
+    "package": "python-multipart",
+    "installed_version": "0.0.6",
+    "asset_name": "payflow-backoffice-intranet",
+    "asset_context": "INTERNAL_SENSITIVE",
+    "severity": "MEDIUM",
+    "cvss_score": 5.3,
+    "exploitability": "PUBLIC_POC",
+    "notes": "Excessive logging DoS on malformed multipart boundary."
+  },
+  {
+    "cve_id": "CVE-2024-47081",
+    "package": "requests",
+    "installed_version": "2.31.0",
+    "asset_name": "payflow-billing-batch",
+    "asset_context": "INTERNAL_BATCH",
+    "severity": "LOW",
+    "cvss_score": 3.7,
+    "exploitability": "NO_KNOWN_EXPLOIT",
+    "notes": "Netrc credential leak edge case — no .netrc file present in batch container."
+  }
+]

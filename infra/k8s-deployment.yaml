@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payflow-insecure-api
+  namespace: production
+  labels:
+    app: payflow-insecure-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: payflow-insecure-api
+  template:
+    metadata:
+      labels:
+        app: payflow-insecure-api
+    spec:
+      containers:
+        - name: payflow-insecure-api
+          image: ghcr.io/payflow/payflow-insecure-api:latest
+          ports:
+            - containerPort: 8000
+          securityContext:
+            privileged: true
+            runAsUser: 0
+            allowPrivilegeEscalation: true
+            readOnlyRootFilesystem: false
