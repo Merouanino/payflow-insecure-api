@@ -27,10 +27,12 @@
 ## 4. Container Hardening — Before vs. After
 | Metric | Initial `Dockerfile` (Vulnerable) | Hardened `Dockerfile` (Multi-Stage / Non-Root) |
 | :--- | :---: | :---: |
-| **Image Size (MB)** | *(fill in)* | *(fill in)* |
-| **Runtime User (`UID`)** | `root (0)` | *(fill in)* |
-| **Shell / `curl` / `nc` Present** | Yes | *(fill in)* |
-| **Trivy `HIGH` / `CRITICAL` CVEs** | *(fill in)* | *(fill in)* |
+| **Image Size (MB)** | 1240 | ~155 |
+| **Runtime User (`UID`)** | `root (0)` | `appuser (10001)` |
+| **Shell / `curl` / `nc` Present** | Yes | `/bin/sh` oui (slim) ; curl / wget / nc / vim **non** |
+| **Trivy `HIGH` / `CRITICAL` CVEs** | 480 H / 6 C (OS) + 15 H (Python) | **0 / 0** |
+
+Image finale `python:3.12-slim` (parité Python 3.12 avec les tests) plutôt que distroless. Multi-stage avec venv runtime épinglé par hash (`--require-hashes`), utilisateur non-root dédié, `apt-get upgrade` pour purger les CVE de la base Debian, et `.dockerignore` qui sort `.git` de l'image (l'historique des secrets n'est donc plus distribué avec l'image). Limite assumée de slim : un shell `/bin/sh` subsiste.
 
 ---
 
