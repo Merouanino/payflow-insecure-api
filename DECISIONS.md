@@ -1,14 +1,14 @@
 # 📑 Security Architecture Decisions & Triage Log (`payflow-insecure-api`)
 
-**Author(s):** *(Your Name(s))*  
+**Author(s):** *Merouane / Romi*  
 **Target Length:** 1 page maximum — concise, factual, and technical.
 
 ---
 
 ## 1. Secret Management — Gitleaks, TruffleHog & Revocation
-* **Secrets purged via `git-filter-repo`:** *(list cleaned files/commits in `.env` and `app/config.py`)*
-* **TruffleHog active verification proof (temporary live secret + revocation):** *(document the temporary zero-privilege secret tested, verified detection, immediate revocation, return to `0 verified`, and why revocation always takes priority over history rewriting)*
-* **`.gitleaks.toml` allowlist rationale:** *(justify scoping the allowlist strictly to the test fixture in `tests/test_api.py`)*
+* **Secrets purged via `git-filter-repo`:** `.env` (commit `2a17b1d`) supprimé de tout l'historique. Dans `app/config.py` (commits `5ec73e6`, `4459a2a`, `04250af`), 4 secrets remplacés : clé JWT, webhook Stripe, webhook Discord, token GitHub. Gitleaks : 6 secrets avant, **0 après**.
+* **TruffleHog :** token GitHub temporaire sans permission, détecté `Verified` en local (`verified_secrets: 1`), puis révoqué. Nouveau scan le 16/12/2026 : `0 verified`. La révocation passe avant la purge, car le secret a pu être copié (clone, fork, cache GitHub) : seule la révocation le rend inutilisable.
+* **`.gitleaks.toml` allowlist rationale:** exception limitée à la fausse clé de `tests/test_api.py` : il faut la bonne règle, le bon fichier **et** la bonne valeur. Une autre clé dans ce fichier, ou la même clé ailleurs, reste bloquée.
 
 ---
 
