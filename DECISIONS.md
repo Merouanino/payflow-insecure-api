@@ -13,8 +13,8 @@
 ---
 
 ## 2. SAST — False Positive Requalification (`app/main.py`)
-* **Endpoint & Semgrep Rule ID:** *(e.g. `GET /invoices/{invoice_id}/etag` — exact rule ID)*
-* **Source → Sink Analysis & Business Rationale:** *(explain why MD5 is non-cryptographic here, why the ETag contract must be preserved, and how `# nosemgrep` was documented)*
+* **Endpoint & Semgrep Rule ID:** `GET /invoices/{invoice_id}/etag`, `app/main.py`, règle `python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5` (CWE-327). Les 3 autres findings de `main.py` étaient de vraies failles, corrigées : injection SQL (requête paramétrée), injection de commande (`subprocess` supprimé, hôte validé en liste blanche), désérialisation YAML (`yaml.safe_load`). Gate Semgrep : 8 findings avant (dont `missing-user` sur le Dockerfile, traité au module 4), **0 après** sur son périmètre ; 3 tests de non-régression dans `security_tests/`, `tests/` inchangé. `tests.yml` (fourni par le lab, non modifiable) est exclu de la gate : ses actions non épinglées par SHA sont un risque supply chain accepté et visible dans Code scanning.
+* **Source → Sink Analysis & Business Rationale:** la source `invoice_id` ne sert qu'à une requête paramétrée ; le MD5 hache `invoice_id:amount:currency`, des données publiques de la facture, sans secret ni signature. L'ETag sert au cache HTTP et le CDN attend **32 caractères hexadécimaux** (test de contrat) : passer à SHA-256 casserait ce contrat sans gain, une collision ne coûtant qu'un cache invalide. Annotation : `# nosemgrep` avec l'identifiant exact de la règle (jamais nu, il masquerait toutes les règles de la ligne) et un commentaire qui renvoie ici. Alternative écartée : `hashlib.md5(..., usedforsecurity=False)`, que la règle exclut déjà par un `pattern-not`.
 
 ---
 

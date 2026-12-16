@@ -1,0 +1,46 @@
+name: DevSecOps - Semgrep SAST Scan
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+  security-events: write # publication du SARIF dans Security > Code scanning
+
+jobs:
+  semgrep-sast:
+    name: Semgrep SAST Quality Gate
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep:1.189.0
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Passe 1 - inventaire complet (non bloquant)
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          semgrep --version
+          semgrep scan --config p/default --config p/owasp-top-ten \
+            --sarif --output semgrep-results.sarif
+
+      - name: Passe 2 - quality gate (bloquante)
+        # Exclusions de la gate (l'inventaire de la passe 1 garde tout visible dans Code scanning) :
+        #   infra/                      -> temporaire, module 5 (Terraform et Kubernetes, corrigés avec Checkov)
+        #   Dockerfile                  -> temporaire, module 4 (image durcie non-root)
+        #   .github/workflows/tests.yml -> permanente : workflow fourni par le lab, à ne pas modifier
+        #                                  (actions non épinglées par SHA, risque accepté, voir DECISIONS.md)
+        run: |
+          semgrep scan --config p/default --config p/owasp-top-ten \
+            --exclude infra --exclude Dockerfile --exclude .github/workflows/tests.yml --error
+
+      - name: Upload SARIF to Code scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: semgrep-results.sarif
+          category: semgrep
