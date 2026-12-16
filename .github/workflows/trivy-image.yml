@@ -1,0 +1,51 @@
+name: DevSecOps - Trivy Image Scan
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+  security-events: write # publication du SARIF dans Security > Code scanning
+
+jobs:
+  trivy-image:
+    name: Trivy Image Quality Gate
+    runs-on: ubuntu-latest
+    env:
+      TRIVY_IMAGE: aquasec/trivy:0.77.0
+      APP_IMAGE: payflow:ci
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Build de l'image
+        run: docker build -t "$APP_IMAGE" .
+
+      - name: Passe 1 - inventaire complet (SARIF, non bloquant)
+        run: >
+          docker run --rm
+          -v /var/run/docker.sock:/var/run/docker.sock
+          -v trivy-cache:/root/.cache/
+          -v "$PWD:/work" "$TRIVY_IMAGE"
+          image "$APP_IMAGE" --scanners vuln --skip-version-check
+          --format sarif --output /work/trivy-image.sarif
+
+      - name: Upload SARIF to Code scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: trivy-image.sarif
+          category: trivy-image
+
+      - name: Passe 2 - quality gate (bloquante)
+        # Ne bloque que sur HIGH/CRITICAL ayant un correctif disponible
+        run: >
+          docker run --rm
+          -v /var/run/docker.sock:/var/run/docker.sock
+          -v trivy-cache:/root/.cache/ "$TRIVY_IMAGE"
+          image "$APP_IMAGE" --scanners vuln --skip-version-check
+          --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
