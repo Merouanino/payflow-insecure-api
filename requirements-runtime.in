@@ -1,0 +1,12 @@
+# Dépendances RUNTIME de PayFlow (source du lockfile de l'image uniquement).
+# requirements-runtime.txt est GÉNÉRÉ depuis ce fichier :
+#   uv pip compile requirements-runtime.in --universal --generate-hashes --python-version 3.12 -o requirements-runtime.txt
+# pytest et httpx sont volontairement absents : ils ne servent qu'aux tests, pas à l'exécution.
+
+fastapi>=0.115
+uvicorn>=0.30
+jinja2>=3.1.6
+requests>=2.32
+urllib3>=2.2
+PyYAML>=6.0.1
+python-multipart>=0.0.30

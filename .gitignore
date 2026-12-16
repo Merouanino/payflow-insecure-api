@@ -9,3 +9,4 @@ venv/
 # Rapports de scan (générés en CI, jamais versionnés)
 trivy-fs.sarif
 semgrep-results.sarif
+trivy-image.sarif

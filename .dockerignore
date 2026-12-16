@@ -1,0 +1,17 @@
+# Contexte de build minimal : rien de sensible ni d'inutile dans l'image
+.git
+.github
+infra
+tests
+security_tests
+*.md
+.gitignore
+.gitleaks.toml
+.semgrepignore
+requirements.in
+requirements-runtime.in
+__pycache__
+*.pyc
+.venv
+venv
+*.sarif
