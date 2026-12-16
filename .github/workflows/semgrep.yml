@@ -30,7 +30,6 @@ jobs:
 
       - name: Passe 2 - quality gate (bloquante)
         # Exclusions de la gate (l'inventaire de la passe 1 garde tout visible dans Code scanning) :
-        #   infra/                      -> temporaire, module 5 (Terraform et Kubernetes, corrigés avec Checkov)
         #   .github/workflows/tests.yml -> permanente : workflow fourni par le lab, à ne pas modifier
         #                                  (actions non épinglées par SHA, risque accepté, voir DECISIONS.md)
         run: |
