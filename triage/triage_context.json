@@ -1,0 +1,14 @@
+{
+  "default_asset": "payflow-insecure-api",
+  "default_context": "INTERNET_FACING_CRITICAL",
+  "_comment": "Atteignabilite et contexte par CVE pour l'export Trivy reel. reachable=false -> UNREACHABLE (P4). A ajuster selon l'analyse du code.",
+  "overrides": {
+    "CVE-2023-43804": {"reachable": false, "note": "urllib3 : l'application ne fait aucun appel HTTP sortant (requests/urllib3 non importes a l'execution)."},
+    "CVE-2025-66418": {"reachable": false, "note": "urllib3 non atteint a l'execution."},
+    "CVE-2025-66471": {"reachable": false, "note": "urllib3 non atteint a l'execution."},
+    "CVE-2026-21441": {"reachable": false, "note": "urllib3 non atteint a l'execution."},
+    "CVE-2026-44431": {"reachable": false, "note": "urllib3 non atteint a l'execution."},
+    "CVE-2026-97687": {"reachable": false, "note": "urllib3 non atteint a l'execution."},
+    "CVE-2026-97689": {"reachable": false, "note": "urllib3 non atteint a l'execution."}
+  }
+}
