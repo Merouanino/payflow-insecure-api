@@ -1,0 +1,43 @@
+name: DevSecOps - Trivy SCA Scan
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+  security-events: write # publication du SARIF dans Security > Code scanning
+
+jobs:
+  trivy-fs:
+    name: Trivy SCA Quality Gate
+    runs-on: ubuntu-latest
+    env:
+      TRIVY_IMAGE: aquasec/trivy:0.77.0
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Passe 1 - inventaire complet (SARIF, non bloquant)
+        run: >
+          docker run --rm -v "$PWD:/src" -v trivy-cache:/root/.cache/ "$TRIVY_IMAGE"
+          fs /src --scanners vuln --skip-version-check
+          --format sarif --output /src/trivy-fs.sarif
+
+      - name: Upload SARIF to Code scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: trivy-fs.sarif
+          category: trivy
+
+      - name: Passe 2 - quality gate (bloquante)
+        # Ne bloque que sur HIGH/CRITICAL ayant un correctif disponible
+        run: >
+          docker run --rm -v "$PWD:/src" -v trivy-cache:/root/.cache/ "$TRIVY_IMAGE"
+          fs /src --scanners vuln --skip-version-check
+          --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
+ 
