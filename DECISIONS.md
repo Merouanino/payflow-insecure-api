@@ -19,8 +19,8 @@
 ---
 
 ## 3. SCA — Direct vs. Transitive Dependencies & Reachability
-* **Concrete example from this repository:** *(e.g. `fastapi` → `starlette`, `requests` → `urllib3`)*
-* **Reachability assessment methodology:** *(how to verify whether a vulnerable function is actually reachable at runtime)*
+* **Concrete example from this repository:** `fastapi` → `starlette`. starlette n'est pas listée dans `requirements.txt` mais installée comme dépendance transitive. Le scan Trivy `fs` ne la voyait pas (0.35.1, 3 HIGH) ; le scan de l'image (module 4) oui. Elle est corrigée en contraignant fastapi dans `requirements.in`, jamais en éditant le lock. Le lockfile hashé épingle désormais toutes les transitives. Bilan : 12 HIGH avant, 0 HIGH corrigeable après.
+* **Reachability assessment methodology:** une CVE n'est un risque réel que si le code appelle la fonction vulnérable. Méthode : localiser le point vulnérable dans la dépendance, puis vérifier s'il est atteint depuis un endpoint. Exemple : la CVE `python-multipart` ne concerne que le parsing de formulaires multipart, que PayFlow n'expose pas directement — impact réel faible malgré un HIGH. On corrige par hygiène, mais la priorisation (module 6) en tient compte.
 
 ---
 
