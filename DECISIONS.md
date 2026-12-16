@@ -37,7 +37,10 @@ Image finale `python:3.12-slim` (parité Python 3.12 avec les tests) plutôt que
 ---
 
 ## 5. Automated Risk Triage — Real Trivy Export vs. Enriched Mock Dataset
-* **Raw Trivy output vs. P0–P4 Risk Matrix:** *(explain what metadata a raw SCA scanner lacks — asset exposure, CISA KEV status, code reachability — and why a CVSS 9.8/10.0 `UNREACHABLE` CVE drops to `P4` while an actively exploited CVE escalates to `P0`)*
+* **Raw Trivy output vs. P0–P4 Risk Matrix:** un scanner SCA brut donne CVE + sévérité + CVSS, mais ignore trois métadonnées décisives : l'exposition de l'actif (exposé Internet vs batch interne), le statut CISA KEV (exploité en conditions réelles) et l'atteignabilité du code. Le moteur `prioritize.py` calcule `Score = Contexte (1–3) × Sévérité (1–3) × Exploitabilité (0–3)`, l'exploitabilité pouvant valoir **0**.
+* **Démonstration (mock enrichi) :** `xz-utils` (CVSS 10.0) et `jackson-databind` (CVSS 9.8), tous deux non atteignables, obtiennent un score de 0 → **P4** ; à l'inverse `python-multipart` (CVSS 9.1, CISA KEV) et `starlette` (CVSS 8.7, CISA KEV) montent en **P0**. Le CVSS seul aurait inversé les priorités.
+* **Export Trivy réel :** les 12 HIGH que Trivy classe à l'identique sont départagés. Les 7 CVE `urllib3` passent en **P4** car l'application ne fait aucun appel HTTP sortant (non atteignables, déclaré dans `triage/triage_context.json`) ; `python-multipart` reste en **P2**. Résultat : **aucun P0/P1** sur le dépôt réel, là où le scanner affichait 12 HIGH indifférenciés.
+* **Enrichissement :** atteignabilité hors-ligne via `triage_context.json` ; option `--live` interrogeant CISA KEV et EPSS (et NVD pour le CVSS, clé lue dans `NVD_API_KEY`, jamais commitée). Détails et justifications dans `triage/README.md`.
 
 ---
 
