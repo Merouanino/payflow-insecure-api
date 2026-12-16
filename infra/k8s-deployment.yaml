@@ -5,6 +5,8 @@ metadata:
   namespace: production
   labels:
     app: payflow-insecure-api
+  annotations:
+    checkov.io/skip1: CKV_K8S_43=Image pas encore publiée dans un registre, le digest réel sera fixé au déploiement
 spec:
   replicas: 2
   selector:
@@ -15,13 +17,60 @@ spec:
       labels:
         app: payflow-insecure-api
     spec:
+      automountServiceAccountToken: false # l'application n'appelle pas l'API Kubernetes
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault # bloque les appels système dangereux
       containers:
         - name: payflow-insecure-api
-          image: ghcr.io/payflow/payflow-insecure-api:latest
+          image: ghcr.io/payflow/payflow-insecure-api:1.0.0
+          imagePullPolicy: Always
           ports:
             - containerPort: 8000
           securityContext:
-            privileged: true
-            runAsUser: 0
-            allowPrivilegeEscalation: true
-            readOnlyRootFilesystem: false
+            privileged: false
+            runAsNonRoot: true
+            runAsUser: 10001 # même utilisateur que dans le Dockerfile
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe: # redémarre le conteneur s'il ne répond plus
+            httpGet:
+              path: /health
+              port: 8000
+          readinessProbe: # n'envoie du trafic que s'il est prêt
+            httpGet:
+              path: /health
+              port: 8000
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp # seul dossier modifiable, pour la base SQLite
+          emptyDir: {}
+---
+# Trafic réseau : seul le port 8000 est ouvert en entrée, aucune sortie autorisée
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: payflow-insecure-api
+  namespace: production
+spec:
+  podSelector:
+    matchLabels:
+      app: payflow-insecure-api
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: 8000
+  egress: []

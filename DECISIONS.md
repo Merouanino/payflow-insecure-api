@@ -38,3 +38,8 @@ Image finale `python:3.12-slim` (parité Python 3.12 avec les tests) plutôt que
 
 ## 5. Automated Risk Triage — Real Trivy Export vs. Enriched Mock Dataset
 * **Raw Trivy output vs. P0–P4 Risk Matrix:** *(explain what metadata a raw SCA scanner lacks — asset exposure, CISA KEV status, code reachability — and why a CVSS 9.8/10.0 `UNREACHABLE` CVE drops to `P4` while an actively exploited CVE escalates to `P0`)*
+
+---
+
+## 6. IaC — Checkov (`infra/`)
+* **Terraform & Kubernetes:** 42 échecs avant (23 + 19), **0 après**. Corrigé : bucket privé et versionné, base en IP privée avec SSL et sauvegardes, SSH limité à IAP, conteneur non-root en lecture seule. Deux exceptions justifiées dans le code : `CKV_GCP_62` (le bucket de logs ne peut pas se journaliser lui-même) et `CKV_K8S_43` (image pas encore publiée, donc pas de digest).

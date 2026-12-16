@@ -1,0 +1,47 @@
+name: DevSecOps - Checkov IaC Scan
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  checkov:
+    name: Checkov IaC Quality Gate
+    runs-on: ubuntu-latest
+    env:
+      CHECKOV_IMAGE: bridgecrew/checkov:3.4.15
+      TERRAFORM_IMAGE: hashicorp/terraform:1.14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Terraform fmt / init / validate
+        run: |
+          docker run --rm -v "$PWD/infra:/infra" -w /infra "$TERRAFORM_IMAGE" fmt -check -diff
+          docker run --rm -v "$PWD/infra:/infra" -w /infra "$TERRAFORM_IMAGE" init -backend=false
+          docker run --rm -v "$PWD/infra:/infra" -w /infra "$TERRAFORM_IMAGE" validate
+
+      - name: Passe 1 - inventaire (SARIF, non bloquant)
+        run: >
+          docker run --rm -v "$PWD:/src" -w /src "$CHECKOV_IMAGE"
+          --directory infra --framework terraform kubernetes
+          --soft-fail --output sarif --output-file-path .
+
+      - name: Upload SARIF to Code scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: results_sarif.sarif
+          category: checkov
+
+      - name: Passe 2 - quality gate (bloquante)
+        run: >
+          docker run --rm -v "$PWD:/src" -w /src "$CHECKOV_IMAGE"
+          --directory infra --framework terraform kubernetes
+          --compact --quiet
