@@ -10,3 +10,5 @@ venv/
 trivy-fs.sarif
 semgrep-results.sarif
 trivy-image.sarif
+results_sarif.sarif
+infra/.terraform/
